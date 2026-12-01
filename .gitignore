@@ -1,9 +1,8 @@
 backend/target/
 backend/data/
-/backend/src/test/
+/screenshots/
 frontend/node_modules/
 frontend/dist/
 .env
-.webwatch-test/
 *.log
 /backend/config/application.properties

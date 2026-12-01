@@ -1,4 +1,4 @@
-package com.webwatch;
+package com.webmonitor;
 
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
@@ -6,8 +6,8 @@ import org.springframework.scheduling.annotation.EnableScheduling;
 
 @SpringBootApplication
 @EnableScheduling
-public class WebWatchApplication {
+public class WebsiteMonitoringApplication {
     public static void main(String[] args) {
-        SpringApplication.run(WebWatchApplication.class, args);
+        SpringApplication.run(WebsiteMonitoringApplication.class, args);
     }
 }

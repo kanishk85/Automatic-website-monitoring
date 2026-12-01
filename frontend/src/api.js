@@ -9,9 +9,9 @@ export async function api(path, { method = 'GET', body, signal } = {}) {
   const data = isJson ? await response.json() : null;
   if (!response.ok) {
     throw new Error(data?.message || (response.status >= 500
-      ? 'The backend could not complete the request. Verify that WebWatch is running.'
+      ? 'The backend could not complete the request. Verify that Automatic Website Monitoring is running.'
       : 'The request could not be completed.'));
   }
-  if (response.status !== 204 && !isJson) throw new Error('The WebWatch API is unavailable.');
+  if (response.status !== 204 && !isJson) throw new Error('The Automatic Website Monitoring API is unavailable.');
   return data;
 }

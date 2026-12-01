@@ -1,4 +1,4 @@
-package com.webwatch.entity;
+package com.webmonitor.entity;
 
 import jakarta.persistence.*;
 import java.time.Instant;

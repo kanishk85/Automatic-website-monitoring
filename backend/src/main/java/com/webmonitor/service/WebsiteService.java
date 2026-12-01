@@ -1,9 +1,9 @@
-package com.webwatch.service;
+package com.webmonitor.service;
 
-import com.webwatch.dto.ApiModels.*;
-import com.webwatch.entity.MonitoredWebsite;
-import com.webwatch.repository.ChangeRepository;
-import com.webwatch.repository.WebsiteRepository;
+import com.webmonitor.dto.ApiModels.*;
+import com.webmonitor.entity.MonitoredWebsite;
+import com.webmonitor.repository.ChangeRepository;
+import com.webmonitor.repository.WebsiteRepository;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;

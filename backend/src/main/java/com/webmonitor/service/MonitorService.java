@@ -1,10 +1,10 @@
-package com.webwatch.service;
+package com.webmonitor.service;
 
-import com.webwatch.dto.ApiModels.CheckResult;
-import com.webwatch.entity.ChangeEvent;
-import com.webwatch.entity.MonitoredWebsite;
-import com.webwatch.repository.ChangeRepository;
-import com.webwatch.repository.WebsiteRepository;
+import com.webmonitor.dto.ApiModels.CheckResult;
+import com.webmonitor.entity.ChangeEvent;
+import com.webmonitor.entity.MonitoredWebsite;
+import com.webmonitor.repository.ChangeRepository;
+import com.webmonitor.repository.WebsiteRepository;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.dao.OptimisticLockingFailureException;
@@ -60,7 +60,8 @@ public class MonitorService {
         PageCapture.Snapshot snapshot;
         String filename;
         try {
-            snapshot = capture.capture(website.url, website.previousContent);
+            String previousText = screenshots.exists(website.previousScreenshotPath) ? website.previousContent : null;
+            snapshot = capture.capture(website.url, previousText);
         } catch (IOException ex) {
             log.debug("Capture failed for website {}", website.id, ex);
             return recordFailure(website, ex.getMessage());
@@ -98,7 +99,7 @@ public class MonitorService {
             if (website.previousContent == null) {
                 outcome = "baseline";
                 message = "Initial screenshot and content saved.";
-            } else {
+            } else if (!website.previousContent.equals(snapshot.text())) {
                 ChangeEvent event = new ChangeEvent();
                 event.website = website;
                 event.previousScreenshotPath = website.previousScreenshotPath;
@@ -109,6 +110,8 @@ public class MonitorService {
                 changes.save(event);
                 outcome = "changed";
                 message = "A content change was recorded.";
+            } else {
+                message = "No content change detected. A replacement screenshot was saved.";
             }
             website.previousContent = snapshot.text();
             website.previousScreenshotPath = filename;

@@ -160,7 +160,7 @@ const loadWebsites = signal => api('/websites', { signal });
 function Sidebar({ websites, error, pending, onDelete }) {
   return (
     <aside className="sidebar">
-      <Link to="/" className="brand">WebWatch</Link>
+      <Link to="/" className="brand">Automatic Website Monitoring</Link>
       <NavLink to="/new" className="button add-link">+ Add Website</NavLink>
       <nav className="site-list" aria-label="Tracked websites">
         <h2>Websites</h2>
@@ -257,7 +257,7 @@ function WebsiteDetails({ id }) {
       {website && <>
         <header className="detail-heading">
           <h1>{website.name}</h1>
-          <a className="external" href={website.url} target="_blank" rel="noreferrer">{website.url} ?</a>
+          <a className="external" href={website.url} target="_blank" rel="noreferrer">{website.url}</a>
           <div className="monitor-meta">
             <span>Last checked <Timestamp value={website.lastCheckedAt} /></span>
             {website.active && <span>Every {website.intervalMinutes} min</span>}
@@ -288,7 +288,7 @@ function WebsiteDetails({ id }) {
         </section>
         {website.screenshotPath && data.changes[0]?.newScreenshotPath !== website.screenshotPath &&
           <section className="baseline">
-            <Screenshot key={website.screenshotPath} path={website.screenshotPath} title="Baseline screenshot" onOpen={setImage} />
+            <Screenshot key={website.screenshotPath} path={website.screenshotPath} title="Latest screenshot" onOpen={setImage} />
           </section>}
         <ScreenshotViewer image={image} onClose={() => setImage(null)} />
       </>}
@@ -334,7 +334,7 @@ function Workspace() {
               </div>} />
             <Route path="/new" element={<WebsiteForm onSave={addWebsite} onCancel={() => navigate('/')} />} />
             <Route path="/websites/:id" element={<DetailsRoute />} />
-            <Route path="*" element={<><h1>Page not found</h1><Link to="/">Back to WebWatch</Link></>} />
+            <Route path="*" element={<><h1>Page not found</h1><Link to="/">Back to Automatic Website Monitoring</Link></>} />
           </Routes>
         </div>
       </main>

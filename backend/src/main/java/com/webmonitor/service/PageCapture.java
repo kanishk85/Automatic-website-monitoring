@@ -1,4 +1,4 @@
-package com.webwatch.service;
+package com.webmonitor.service;
 
 import com.microsoft.playwright.*;
 import com.microsoft.playwright.options.Proxy;
@@ -17,7 +17,7 @@ public class PageCapture {
     private static final Pattern WHITESPACE = Pattern.compile("\\s+", Pattern.UNICODE_CHARACTER_CLASS);
     private final int renderWaitMs;
 
-    public PageCapture(@Value("${webwatch.render-wait-ms}") int renderWaitMs) {
+    public PageCapture(@Value("${monitor.render-wait-ms}") int renderWaitMs) {
         this.renderWaitMs = Math.clamp(renderWaitMs, 0, 10_000);
     }
 

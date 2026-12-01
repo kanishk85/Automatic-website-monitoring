@@ -1,6 +1,6 @@
-# WebWatch
+# Automatic Website Monitoring
 
-WebWatch is a local website change monitor with a React dashboard and a Spring Boot REST API. Add a public website, choose a check interval, and review dated changes with side-by-side screenshots. You can pause, resume, edit, delete, or manually check a website from the dashboard and its details page.
+Automatic Website Monitoring is a local website change monitor with a React dashboard and a Spring Boot REST API. Add a public website, choose a check interval, and review dated changes with side-by-side screenshots. You can pause, resume, edit, delete, or manually check a website from the dashboard and its details page.
 
 ## Stack and structure
 
@@ -12,7 +12,7 @@ WebWatch is a local website change monitor with a React dashboard and a Spring B
 
 ```text
 backend/
-  src/main/java/com/webwatch/
+  src/main/java/com/webmonitor/
     config/       Local request filtering
     controller/   REST endpoints and API errors
     dto/          JSON request and response models
@@ -20,34 +20,34 @@ backend/
     repository/   MySQL persistence via Spring Data JPA
     scheduler/    Automatic checks for active websites
     service/      Website settings, capture, comparison, and screenshot storage
-  data/screenshots/  Created on the first successful capture by default
 frontend/
   src/            React dashboard, website details, and API client
+screenshots/      PNGs saved by the backend, created on the first capture
 ```
 
 ## 1. Set up MySQL
 
-Install and start MySQL 8, then run this SQL in an administrator session. Choose a password for the local WebWatch database user.
+Install and start MySQL 8, then run this SQL in an administrator session. Choose a password for the local Automatic Website Monitoring database user.
 
 ```sql
-CREATE DATABASE webwatch CHARACTER SET utf8mb4;
-CREATE USER 'webwatch'@'127.0.0.1' IDENTIFIED BY 'choose-a-local-password';
-GRANT ALL PRIVILEGES ON webwatch.* TO 'webwatch'@'127.0.0.1';
+CREATE DATABASE website_monitoring CHARACTER SET utf8mb4;
+CREATE USER 'website_monitoring'@'127.0.0.1' IDENTIFIED BY 'choose-a-local-password';
+GRANT ALL PRIVILEGES ON website_monitoring.* TO 'website_monitoring'@'127.0.0.1';
 ```
 
 Install Java 21. The included Maven Wrapper downloads Maven on its first run. Set the credentials in the terminal where you will start the backend.
 
 ```powershell
-$env:WEBWATCH_DB_USER = "webwatch"
-$env:WEBWATCH_DB_PASSWORD = "choose-a-local-password"
+$env:MONITOR_DB_USER = "website_monitoring"
+$env:MONITOR_DB_PASSWORD = "choose-a-local-password"
 ```
 
 ```bash
-export WEBWATCH_DB_USER=webwatch
-export WEBWATCH_DB_PASSWORD='choose-a-local-password'
+export MONITOR_DB_USER=website_monitoring
+export MONITOR_DB_PASSWORD='choose-a-local-password'
 ```
 
-The default JDBC URL is `jdbc:mysql://127.0.0.1:3306/webwatch`. Set `WEBWATCH_DB_URL` to use a different server, port, or database. Hibernate creates missing tables and updates the existing schema in place. The application binds to `127.0.0.1:8080`.
+The default JDBC URL is `jdbc:mysql://127.0.0.1:3306/website_monitoring`. Set `MONITOR_DB_URL` to use a different server, port, or database. Hibernate creates missing tables and updates the existing schema in place. The application binds to `127.0.0.1:8080`.
 
 ## 2. Install Chromium and start the backend
 
@@ -79,17 +79,17 @@ Open [the local dashboard](http://127.0.0.1:5173). Vite forwards `/api` requests
 
 New monitors are active and use a five-minute interval by default. Set an interval from 1 to 1,440 minutes. Every ten seconds the scheduler looks for active websites whose next check is due. You can use **Check now** on either an active or a paused website.
 
-1. Chromium loads the page in a fresh browser context. WebWatch gives scripts four seconds to render after the initial document is ready, then reads visible body text. It collapses whitespace before comparing the text to the saved version.
+1. Chromium loads the page in a fresh browser context. Automatic Website Monitoring gives scripts four seconds to render after the initial document is ready, then reads visible body text. It collapses whitespace before comparing the text to the saved version.
 2. The first successful check writes a PNG and saves a baseline. Later checks write a new PNG and a change event only when the normalized text differs. The event holds both text versions and both screenshot filenames.
-3. An unchanged result advances the last successful check time. A failed check records the attempt time and error and keeps the prior baseline and history. The next automatic attempt uses the configured interval.
+3. An unchanged result advances the last successful check time. If the latest PNG is missing, a successful check saves a replacement without adding a change event. A failed check records the error and keeps the prior baseline and history.
 
 The backend reconstructs the monitoring schedule from MySQL when it starts. An active, overdue website is checked on the next scheduler pass. A paused website stays paused. The first successful check after downtime compares against the last saved content and records at most one observed difference. Intermediate changes while the backend was offline are unknown.
 
-Set `WEBWATCH_RENDER_WAIT_MS` before starting the backend if the pages you monitor need more time to render. The delay applies to manual and scheduled checks and is limited to 0–10,000 milliseconds.
+Set `MONITOR_RENDER_WAIT_MS` before starting the backend if the pages you monitor need more time to render. The delay applies to manual and scheduled checks and is limited to 0–10,000 milliseconds.
 
-Screenshots default to `backend/data/screenshots` when started from `backend`. Set `WEBWATCH_SCREENSHOT_DIR` to an absolute path if you launch from another directory. Keep the database and screenshot directory together when backing up or moving the app. Deleting a monitor removes its database records, including change events. The screenshot files remain on disk. Editing a monitor's URL starts a new baseline while its earlier change history remains available.
+Screenshots are saved automatically to the project root's `screenshots/` folder when the app is started from `backend`. Set `MONITOR_SCREENSHOT_DIR` to an absolute path on persistent storage when hosting or launching from another directory. Keep the database and screenshot directory together when backing up or moving the app. Deleting a monitor removes its database records, including change events. The screenshot files remain on disk. Editing a monitor's URL starts a new baseline while its earlier change history remains available.
 
-WebWatch accepts public HTTP and HTTPS destinations on ports 80 and 443. A loopback SOCKS proxy checks the resolved IP for each Chromium connection, including redirects and page assets. WebWatch uses normal browser access and reports access errors. The comparison focuses on text, so image-only or layout-only updates do not create change events.
+Automatic Website Monitoring accepts public HTTP and HTTPS destinations on ports 80 and 443. A loopback SOCKS proxy checks the resolved IP for each Chromium connection, including redirects and page assets. Automatic Website Monitoring uses normal browser access and reports access errors. The comparison focuses on text, so image-only or layout-only updates do not create change events.
 
 ## REST API
 

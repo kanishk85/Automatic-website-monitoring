@@ -1,4 +1,4 @@
-package com.webwatch.service;
+package com.webmonitor.service;
 
 import java.net.InetAddress;
 import java.net.URI;

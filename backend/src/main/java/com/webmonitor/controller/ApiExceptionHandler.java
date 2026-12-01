@@ -1,6 +1,6 @@
-package com.webwatch.controller;
+package com.webmonitor.controller;
 
-import com.webwatch.dto.ApiModels.ApiError;
+import com.webmonitor.dto.ApiModels.ApiError;
 import org.springframework.dao.OptimisticLockingFailureException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;

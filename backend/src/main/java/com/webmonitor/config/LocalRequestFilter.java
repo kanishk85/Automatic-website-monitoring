@@ -1,4 +1,4 @@
-package com.webwatch.config;
+package com.webmonitor.config;
 
 import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;
@@ -19,7 +19,7 @@ public class LocalRequestFilter extends OncePerRequestFilter {
                 || "cross-site".equals(request.getHeader("Sec-Fetch-Site"))) {
             response.setStatus(HttpServletResponse.SC_FORBIDDEN);
             response.setContentType("application/json");
-            response.getWriter().write("{\"message\":\"WebWatch only accepts local requests.\"}");
+            response.getWriter().write("{\"message\":\"Automatic Website Monitoring only accepts local requests.\"}");
             return;
         }
         response.setHeader("X-Content-Type-Options", "nosniff");

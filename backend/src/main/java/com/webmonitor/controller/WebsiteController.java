@@ -1,8 +1,8 @@
-package com.webwatch.controller;
+package com.webmonitor.controller;
 
-import com.webwatch.dto.ApiModels.*;
-import com.webwatch.service.MonitorService;
-import com.webwatch.service.WebsiteService;
+import com.webmonitor.dto.ApiModels.*;
+import com.webmonitor.service.MonitorService;
+import com.webmonitor.service.WebsiteService;
 import jakarta.validation.Valid;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;

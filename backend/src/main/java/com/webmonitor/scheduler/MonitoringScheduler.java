@@ -1,7 +1,7 @@
-package com.webwatch.scheduler;
+package com.webmonitor.scheduler;
 
-import com.webwatch.repository.WebsiteRepository;
-import com.webwatch.service.MonitorService;
+import com.webmonitor.repository.WebsiteRepository;
+import com.webmonitor.service.MonitorService;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.scheduling.annotation.Scheduled;
@@ -18,7 +18,7 @@ public class MonitoringScheduler {
         this.monitor = monitor;
     }
 
-    @Scheduled(initialDelayString = "${webwatch.poll-ms}", fixedDelayString = "${webwatch.poll-ms}")
+    @Scheduled(initialDelayString = "${monitor.poll-ms}", fixedDelayString = "${monitor.poll-ms}")
     public void checkActiveWebsites() {
         for (Long id : websites.findActiveIds()) {
             try {

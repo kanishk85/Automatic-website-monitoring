@@ -1,4 +1,4 @@
-package com.webwatch.service;
+package com.webmonitor.service;
 
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.core.io.FileSystemResource;
@@ -9,16 +9,20 @@ import org.springframework.web.server.ResponseStatusException;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.nio.file.LinkOption;
 import java.nio.file.StandardOpenOption;
 import java.util.UUID;
+import java.util.regex.Pattern;
 
 import static org.springframework.http.HttpStatus.NOT_FOUND;
 
 @Component
 public class ScreenshotStorage {
+    private static final Pattern PNG_NAME = Pattern.compile(
+            "[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\\.png");
     private final Path directory;
 
-    public ScreenshotStorage(@Value("${webwatch.screenshot-directory}") String directory) {
+    public ScreenshotStorage(@Value("${monitor.screenshot-directory}") String directory) {
         this.directory = Path.of(directory).toAbsolutePath().normalize();
     }
 
@@ -39,14 +43,15 @@ public class ScreenshotStorage {
         Files.deleteIfExists(directory.resolve(filename));
     }
 
+    boolean exists(String filename) {
+        return filename != null && PNG_NAME.matcher(filename).matches()
+                && Files.isRegularFile(directory.resolve(filename), LinkOption.NOFOLLOW_LINKS);
+    }
+
     public Resource load(String filename) {
-        if (!filename.matches("[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\\.png")) {
+        if (!exists(filename)) {
             throw new ResponseStatusException(NOT_FOUND, "Screenshot not found.");
         }
-        Path file = directory.resolve(filename);
-        if (!Files.isRegularFile(file, java.nio.file.LinkOption.NOFOLLOW_LINKS)) {
-            throw new ResponseStatusException(NOT_FOUND, "Screenshot not found.");
-        }
-        return new FileSystemResource(file);
+        return new FileSystemResource(directory.resolve(filename));
     }
 }

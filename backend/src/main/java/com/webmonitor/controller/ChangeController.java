@@ -1,8 +1,8 @@
-package com.webwatch.controller;
+package com.webmonitor.controller;
 
-import com.webwatch.dto.ApiModels.ChangeDetails;
-import com.webwatch.service.ScreenshotStorage;
-import com.webwatch.service.WebsiteService;
+import com.webmonitor.dto.ApiModels.ChangeDetails;
+import com.webmonitor.service.ScreenshotStorage;
+import com.webmonitor.service.WebsiteService;
 import org.springframework.core.io.Resource;
 import org.springframework.http.MediaType;
 import org.springframework.web.bind.annotation.*;

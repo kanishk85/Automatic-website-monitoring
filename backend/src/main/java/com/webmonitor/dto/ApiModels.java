@@ -1,6 +1,6 @@
-package com.webwatch.dto;
+package com.webmonitor.dto;
 
-import com.webwatch.entity.MonitoredWebsite;
+import com.webmonitor.entity.MonitoredWebsite;
 import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotBlank;
