@@ -142,7 +142,7 @@ public class MonitorService {
     }
 
     private CheckResult busy(long id) {
-        return new CheckResult("busy", websiteService.get(id), "A check is already running or the browser is busy.");
+        return new CheckResult("busy", websiteService.view(websiteService.requireWebsite(id)), "A check is already running or the browser is busy.");
     }
 
     private CheckResult skipped() {

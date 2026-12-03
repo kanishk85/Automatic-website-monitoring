@@ -7,6 +7,8 @@ import org.springframework.core.io.Resource;
 import org.springframework.http.MediaType;
 import org.springframework.web.bind.annotation.*;
 
+import java.security.Principal;
+
 @RestController
 @RequestMapping("/api")
 public class ChangeController {
@@ -19,12 +21,13 @@ public class ChangeController {
     }
 
     @GetMapping("/changes/{id}")
-    public ChangeDetails getChange(@PathVariable long id) {
-        return websites.change(id);
+    public ChangeDetails getChange(@PathVariable long id, Principal account) {
+        return websites.change(id, account.getName());
     }
 
     @GetMapping(value = "/screenshots/{filename}", produces = MediaType.IMAGE_PNG_VALUE)
-    public Resource screenshot(@PathVariable String filename) {
+    public Resource screenshot(@PathVariable String filename, Principal account) {
+        websites.checkScreenshotAccess(filename, account.getName());
         return screenshots.load(filename);
     }
 }

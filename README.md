@@ -73,7 +73,21 @@ npm ci
 npm run dev
 ```
 
-Open [the local dashboard](http://127.0.0.1:5173). Vite forwards `/api` requests to the backend on port 8080. Use `npm run build` to create a production bundle, or `npm run preview` to serve that bundle locally with the same API proxy.
+Open [the local dashboard](http://127.0.0.1:5173), then create an account or sign in. Each account can track up to two websites, including monitors in manual mode. Vite forwards `/api` requests to the backend on port 8080. Use `npm run build` to create a production bundle, or `npm run preview` to serve that bundle locally with the same API proxy.
+
+## Accounts and existing monitors
+
+Accounts use email and password. The backend stores a password hash and uses a session cookie. A signed-in account can only read and manage its own monitors, history, and screenshots. Registration accepts an email address without sending a verification email.
+
+Monitors created before accounts were added keep their history and screenshots. They stay hidden and unscheduled until the database administrator assigns them to an account. To restore one, create your account first, then run the SQL below with your account email and the specific monitor ID. Assign up to two monitors per account.
+
+```sql
+SELECT id, name FROM monitored_website WHERE owner_id IS NULL;
+UPDATE monitored_website AS w
+JOIN monitor_account AS a ON a.email = 'you@example.com'
+SET w.owner_id = a.id
+WHERE w.owner_id IS NULL AND w.id = 1;
+```
 
 ## Checks, screenshots, and restart behavior
 
@@ -93,8 +107,15 @@ Automatic Website Monitoring accepts public HTTP and HTTPS destinations on ports
 
 ## REST API
 
+Monitoring endpoints require a signed-in session. For write requests, fetch `GET /api/auth/csrf` and send the returned token in its named header.
+
 | Method | Endpoint | Purpose |
 | --- | --- | --- |
+| GET | `/api/auth/csrf` | Get a token for write requests |
+| POST | `/api/auth/register` | Create an account with JSON email and password |
+| POST | `/api/auth/login` | Sign in with form-encoded email and password |
+| GET | `/api/auth/me` | Read the signed-in account's email |
+| POST | `/api/auth/logout` | End the session |
 | GET | `/api/websites` | List monitors and change counts |
 | POST | `/api/websites` | Add a monitor |
 | GET | `/api/websites/{id}` | Read a monitor |

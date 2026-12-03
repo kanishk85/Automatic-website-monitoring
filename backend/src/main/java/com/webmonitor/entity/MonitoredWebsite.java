@@ -10,6 +10,9 @@ import java.util.List;
 public class MonitoredWebsite {
     @Id @GeneratedValue(strategy = GenerationType.IDENTITY)
     public Long id;
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "owner_id")
+    public MonitorAccount owner;
     @Version
     public long version;
     @Column(nullable = false, length = 120)

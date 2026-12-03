@@ -15,6 +15,7 @@ import java.util.regex.Pattern;
 @Component
 public class PageCapture {
     private static final Pattern WHITESPACE = Pattern.compile("\\s+", Pattern.UNICODE_CHARACTER_CLASS);
+    private static final Pattern NETWORK_ERROR = Pattern.compile("net::ERR_[A-Z0-9_]+");
     private final int renderWaitMs;
 
     public PageCapture(@Value("${monitor.render-wait-ms}") int renderWaitMs) {
@@ -68,7 +69,10 @@ public class PageCapture {
             if (message != null && message.contains("Executable doesn't exist")) {
                 throw new IOException("Chromium is missing. Install it using the README command.", ex);
             }
-            throw new IOException("Chromium could not open the page. Check the URL and website access.", ex);
+            var error = NETWORK_ERROR.matcher(message == null ? "" : message);
+            String reason = error.find() ? "Chromium could not open the page (" + error.group() + ")."
+                    : "Chromium could not open the page. Check the URL and website access.";
+            throw new IOException(reason, ex);
         }
     }
 

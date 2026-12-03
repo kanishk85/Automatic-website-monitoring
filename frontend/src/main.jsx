@@ -2,6 +2,7 @@ import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import { BrowserRouter, Link, Navigate, NavLink, Route, Routes, useLocation, useNavigate, useParams } from 'react-router-dom';
 import { api } from './api';
+import { AccountGate } from './AccountGate';
 import './styles.css';
 
 const emptySettings = { name: '', url: '', intervalMinutes: 5 };
@@ -83,7 +84,7 @@ function WebsiteForm({ website, onSave, onCancel }) {
           <input autoFocus name="name" value={settings.name} onChange={update} required maxLength={120} placeholder="Example website" />
         </label>
         <label>Website URL
-          <input name="url" value={settings.url} onChange={update} type="url" required maxLength={2048} placeholder="https://example.com" />
+          <input name="url" value={settings.url} onChange={update} type="text" inputMode="url" required maxLength={2048} placeholder="www.example.com" />
         </label>
         <label>Interval (min)
           <input name="intervalMinutes" value={settings.intervalMinutes} onChange={update} type="number" required min={1} max={1440} />
@@ -157,7 +158,7 @@ function useActions(refresh, afterDelete) {
 
 const loadWebsites = signal => api('/websites', { signal });
 
-function Sidebar({ websites, error, pending, onDelete }) {
+function Sidebar({ websites, error, pending, onDelete, account, onSignOut }) {
   return (
     <aside className="sidebar">
       <Link to="/" className="brand">Automatic Website Monitoring</Link>
@@ -178,6 +179,10 @@ function Sidebar({ websites, error, pending, onDelete }) {
           ))}
         </ul>
       </nav>
+      <div className="account-summary">
+        <span className="muted" title={account.email}>{account.email}</span>
+        <button className="button compact" type="button" onClick={onSignOut}>Sign out</button>
+      </div>
     </aside>
   );
 }
@@ -301,7 +306,7 @@ function DetailsRoute() {
   return <WebsiteDetails key={id} id={id} />;
 }
 
-function Workspace() {
+function Workspace({ account, signOut, accountError }) {
   const navigate = useNavigate();
   const location = useLocation();
   const main = useRef(null);
@@ -322,7 +327,8 @@ function Workspace() {
 
   return (
     <div className="workspace">
-      <Sidebar websites={websites} error={error} pending={pending} onDelete={run} />
+      <Sidebar websites={websites} error={accountError || error} pending={pending} onDelete={run}
+        account={account} onSignOut={signOut} />
       <main ref={main} className="main">
         <div className="content">
           <Feedback message={notice?.message} error={notice?.error} />
@@ -343,5 +349,7 @@ function Workspace() {
 }
 
 createRoot(document.getElementById('root')).render(
-  <BrowserRouter><Workspace /></BrowserRouter>
+  <BrowserRouter>
+    <AccountGate>{props => <Workspace {...props} />}</AccountGate>
+  </BrowserRouter>
 );

@@ -8,13 +8,18 @@ import java.util.Arrays;
 final class PublicDestination {
     private PublicDestination() {}
 
-    static String validateUrl(String input) {
+    static String normalizeUrl(String input) {
         String url = input.strip();
+        return url.matches("(?s)[A-Za-z][A-Za-z0-9+.-]*://.*") ? url : "https://" + url;
+    }
+
+    static void validateUrl(String url) {
+        if (url.length() > 2048) throw new IllegalArgumentException("The website address is too long.");
         URI uri;
         try {
             uri = URI.create(url).parseServerAuthority();
         } catch (Exception ex) {
-            throw new IllegalArgumentException("Enter a valid HTTP or HTTPS URL.");
+            throw new IllegalArgumentException("Enter a valid website address, such as www.example.com.");
         }
         if ((!"http".equalsIgnoreCase(uri.getScheme()) && !"https".equalsIgnoreCase(uri.getScheme()))
                 || uri.getHost() == null || uri.getUserInfo() != null) {
@@ -26,9 +31,8 @@ final class PublicDestination {
         try {
             resolve(uri.getHost());
         } catch (UnknownHostException ex) {
-            throw new IllegalArgumentException("Use a hostname that resolves to a public address.");
+            throw new IllegalArgumentException(ex.getMessage(), ex);
         }
-        return url;
     }
 
     static boolean isWebPort(int port) {
@@ -36,9 +40,14 @@ final class PublicDestination {
     }
 
     static InetAddress[] resolve(String host) throws UnknownHostException {
-        InetAddress[] addresses = InetAddress.getAllByName(host);
+        InetAddress[] addresses;
+        try {
+            addresses = InetAddress.getAllByName(host);
+        } catch (UnknownHostException ex) {
+            throw new UnknownHostException("Could not find that website. Check the address and try again.");
+        }
         if (Arrays.stream(addresses).anyMatch(address -> !isPublic(address))) {
-            throw new UnknownHostException("Non-public destination");
+            throw new UnknownHostException("Private and local network addresses are not allowed.");
         }
         return addresses;
     }
