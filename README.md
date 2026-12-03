@@ -27,27 +27,15 @@ screenshots/      PNGs saved by the backend, created on the first capture
 
 ## 1. Set up MySQL
 
-Install and start MySQL 8, then run this SQL in an administrator session. Choose a password for the local Automatic Website Monitoring database user.
+Install and start MySQL 8, then create the local database:
 
 ```sql
-CREATE DATABASE website_monitoring CHARACTER SET utf8mb4;
-CREATE USER 'website_monitoring'@'127.0.0.1' IDENTIFIED BY 'choose-a-local-password';
-GRANT ALL PRIVILEGES ON website_monitoring.* TO 'website_monitoring'@'127.0.0.1';
+CREATE DATABASE IF NOT EXISTS website_monitoring CHARACTER SET utf8mb4;
 ```
 
-Install Java 21. The included Maven Wrapper downloads Maven on its first run. Set the credentials in the terminal where you will start the backend.
+Install Java 21. On a fresh checkout, copy the project-root `.env.example` to `.env` and enter your local MySQL root password. The JDBC URL includes the `website_monitoring` database name. Keep `.env` private and out of Git.
 
-```powershell
-$env:MONITOR_DB_USER = "website_monitoring"
-$env:MONITOR_DB_PASSWORD = "choose-a-local-password"
-```
-
-```bash
-export MONITOR_DB_USER=website_monitoring
-export MONITOR_DB_PASSWORD='choose-a-local-password'
-```
-
-The default JDBC URL is `jdbc:mysql://127.0.0.1:3306/website_monitoring`. Set `MONITOR_DB_URL` to use a different server, port, or database. Hibernate creates missing tables and updates the existing schema in place. The application binds to `127.0.0.1:8080`.
+Hibernate creates missing tables and updates the schema. The application binds to `127.0.0.1:8080`.
 
 ## 2. Install Chromium and start the backend
 
