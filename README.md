@@ -33,7 +33,7 @@ Install and start MySQL 8, then create the local database:
 CREATE DATABASE IF NOT EXISTS website_monitoring CHARACTER SET utf8mb4;
 ```
 
-Install Java 21. On a fresh checkout, copy the project-root `.env.example` to `.env` and enter your local MySQL root password. The JDBC URL includes the `website_monitoring` database name. Keep `.env` private and out of Git.
+Install Java 21. On a fresh checkout, copy the project-root `.env.example` to `.env` and enter your local MySQL root password. The JDBC URL includes the `website_monitoring` database name. Keep `.env` private and out of Git. Spring Boot loads the project-root `.env` through `application.properties` when you start it from the `backend` folder.
 
 Hibernate creates missing tables and updates the schema. The application binds to `127.0.0.1:8080`.
 
@@ -61,13 +61,13 @@ npm ci
 npm run dev
 ```
 
-Open [the local dashboard](http://127.0.0.1:5173), then create an account or sign in. Each account can track up to two websites, including monitors in manual mode. Vite forwards `/api` requests to the backend on port 8080. Use `npm run build` to create a production bundle, or `npm run preview` to serve that bundle locally with the same API proxy.
+Open [the local dashboard](http://127.0.0.1:5173), then create an account or sign in. Vite forwards `/api` requests to the backend on port 8080. Use `npm run build` to create a production bundle, or `npm run preview` to serve that bundle locally with the same API proxy.
 
 ## Accounts and existing monitors
 
 Accounts use email and password. The backend stores a password hash and uses a session cookie. A signed-in account can only read and manage its own monitors, history, and screenshots. Registration accepts an email address without sending a verification email.
 
-Monitors created before accounts were added keep their history and screenshots. They stay hidden and unscheduled until the database administrator assigns them to an account. To restore one, create your account first, then run the SQL below with your account email and the specific monitor ID. Assign up to two monitors per account.
+Monitors created before accounts were added keep their history and screenshots. They stay hidden and unscheduled until the database administrator assigns them to an account. To restore one, create your account first, then run the SQL below with your account email and the specific monitor ID.
 
 ```sql
 SELECT id, name FROM monitored_website WHERE owner_id IS NULL;

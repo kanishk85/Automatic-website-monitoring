@@ -6,19 +6,16 @@ import com.webmonitor.repository.AccountRepository;
 import com.webmonitor.repository.ChangeRepository;
 import com.webmonitor.repository.WebsiteRepository;
 import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Isolation;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
 
 import java.util.List;
-import static org.springframework.http.HttpStatus.CONFLICT;
 import static org.springframework.http.HttpStatus.NOT_FOUND;
 import static org.springframework.http.HttpStatus.UNAUTHORIZED;
 
 @Service
 @Transactional(readOnly = true)
 public class WebsiteService {
-    private static final int WEBSITE_LIMIT = 2;
     private final AccountRepository accounts;
     private final WebsiteRepository websites;
     private final ChangeRepository changes;
@@ -37,14 +34,10 @@ public class WebsiteService {
         return view(requireOwnedWebsite(id, email));
     }
 
-    @Transactional(isolation = Isolation.READ_COMMITTED)
+    @Transactional
     public Website add(WebsiteSettings settings, String email) {
-        var account = accounts.lockByEmail(email)
+        var account = accounts.findByEmail(email)
                 .orElseThrow(() -> new ResponseStatusException(UNAUTHORIZED, "Sign in again."));
-        if (websites.countByOwnerId(account.id) >= WEBSITE_LIMIT) {
-            throw new ResponseStatusException(CONFLICT,
-                    "You can track up to 2 websites per account. Delete one to add another.");
-        }
         MonitoredWebsite website = new MonitoredWebsite();
         website.owner = account;
         applySettings(website, settings);

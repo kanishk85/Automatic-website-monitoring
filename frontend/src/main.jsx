@@ -12,7 +12,7 @@ function Timestamp({ value }) {
   return value ? <time dateTime={value}>{dateFormat.format(new Date(value))}</time> : <span className="muted">Never</span>;
 }
 
-function useMonitorData(load, key) {
+function useMonitorData(load) {
   const [state, setState] = useState({ data: null, error: '' });
   const pending = useRef(null);
   const refresh = useCallback(async () => {
@@ -37,7 +37,7 @@ function useMonitorData(load, key) {
       window.removeEventListener('focus', onFocus);
       pending.current?.abort();
     };
-  }, [refresh, key]);
+  }, [refresh]);
   return { ...state, refresh };
 }
 
@@ -116,7 +116,7 @@ function WebsiteActions({ website, run, pending, edit }) {
         </div>
       </fieldset>
       <button className="button compact" disabled={pending} onClick={() => run(website, 'check')}>Check now</button>
-      {edit && <button className="button compact" disabled={pending} onClick={edit}>Settings</button>}
+      <button className="button compact" disabled={pending} onClick={edit}>Settings</button>
     </div>
   );
 }
@@ -127,7 +127,7 @@ function useActions(refresh, afterDelete) {
 
   async function run(website, action) {
     if (action === 'delete' && !window.confirm(`Delete "${website.name}" and its change history?`)) return;
-    setPending({ id: website.id, action });
+    setPending({ action });
     setNotice(null);
     const path = '/websites/' + website.id;
     try {
@@ -251,7 +251,7 @@ function WebsiteDetails({ id }) {
     ]);
     return { website, changes };
   }, [id]);
-  const { data, error, refresh } = useMonitorData(load, id);
+  const { data, error, refresh } = useMonitorData(load);
   const { pending, notice, run, setNotice } = useActions(refresh);
   const website = data?.website;
 
